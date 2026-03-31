@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Admin | Sales Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --sidebar-w: 260px; --primary: #4f46e5; --bg: #f8fafc; --text: #1e293b; }
+        body { margin: 0; font-family: 'Inter', sans-serif; display: flex; background: var(--bg); }
+        .sidebar { width: var(--sidebar-w); background: #1e293b; height: 100vh; position: fixed; color: white; padding: 20px; box-sizing: border-box; }
+        .nav-link { display: flex; align-items: center; gap: 12px; color: #94a3b8; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+        .nav-link.active { background: var(--primary); color: white; }
+        .main { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px; box-sizing: border-box; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 25px; }
+        
+        /* Filter Styles */
+        .filter-section { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: #f1f5f9; padding: 15px; border-radius: 8px; }
+        select { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; min-width: 200px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; background: #f1f5f9; color: #64748b; font-size: 13px; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-calendar-check"></i> EventMaster</h2>
+        <a href="event.html" class="nav-link"><i class="fas fa-tasks"></i> Management</a>
+        <a href="event_sales.html" class="nav-link active"><i class="fas fa-chart-line"></i> View Sales</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>Global Sales Audit</h1>
+            <p>Reviewing all ticket transactions across all events.</p>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-file-invoice-dollar"></i> Sold Tickets Master List</h3>
+            
+            <div class="filter-section">
+                <span><i class="fas fa-filter"></i> Filter by Event:</span>
+                <select id="eventFilter" onchange="filterSales()">
+                    <option value="ALL">All Events</option>
+                </select>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Event ID</th>
+                        <th>Buyer Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="salesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allTickets = []; // Global variable to store fetched data
+
+        async function loadSales() {
+            try {
+                // 1. Fetch Events to fill the dropdown (From Event API - 5001)
+                const eventResponse = await fetch('http://127.0.0.1:5001/events');
+                const events = await eventResponse.json();
+                const filterDropdown = document.getElementById('eventFilter');
+                
+                events.forEach(event => {
+                    let option = document.createElement('option');
+                    option.value = event.eventID;
+                    option.textContent = `${event.eventID} - ${event.eventName}`;
+                    filterDropdown.appendChild(option);
+                });
+
+                // 2. Fetch all Tickets (From Ticket API - 5002)
+                const response = await fetch('http://127.0.0.1:5002/tickets');
+                allTickets = await response.json();
+                
+                renderTable(allTickets);
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('salesTableBody').innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">API System Error. Check if both servers are running.</td></tr>';
+            }
+        }
+
+        // Function to actually draw the table rows
+        function renderTable(tickets) {
+            const tableBody = document.getElementById('salesTableBody');
+            tableBody.innerHTML = tickets.map(t => `
+                <tr>
+                    <td><strong>${t.ticketID}</strong></td>
+                    <td>${t.eventID}</td>
+                    <td>${t.buyerName}</td>
+                    <td><span style="color:green; font-weight:bold;">${t.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Function to filter the stored tickets based on selection
+        function filterSales() {
+            const selectedID = document.getElementById('eventFilter').value;
+            
+            if (selectedID === "ALL") {
+                renderTable(allTickets);
+            } else {
+                const filtered = allTickets.filter(t => t.eventID === selectedID);
+                renderTable(filtered);
+            }
+        }
+
+        window.onload = loadSales;
+    </script>
+</body>
+</html>

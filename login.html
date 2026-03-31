@@ -1,0 +1,23 @@
+<div class="card" style="max-width: 400px; margin: 100px auto;">
+    <h2><i class="fas fa-lock"></i> Admin Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="doLogin()" style="width:100%">Login</button>
+</div>
+
+<script>
+async function doLogin() {
+    const res = await fetch('http://127.0.0.1:5001/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username: document.getElementById('user').value, password: document.getElementById('pass').value})
+    });
+    const data = await res.json();
+    if(data.success) {
+        localStorage.setItem('isAdmin', 'true');
+        window.location.href = 'event.html';
+    } else {
+        alert("Access Denied");
+    }
+}
+</script>
