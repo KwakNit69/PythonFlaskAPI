@@ -6,13 +6,12 @@
 2. Persistent MySQL Integration: Transitioned from volatile in-memory lists to XAMPP/MySQL database with relational integrity.
 3. Smart Ticket ID System: Implemented a traceable naming convention (EventID-TicketID) for better audit trails.
 4. Cross-System Sales Audit: Created a dedicated dashboard for administrators to view and filter sales data originating from the Ticketing API.
+5. Admin Authentication Gateway: Implemented a secure login portal to protect administrative functions like event creation and deletion.
 
 
 **In Progress**
-1. Advanced User Roles: Developing a "Staff" vs "Admin" permission level so staff can sell tickets but not delete events.
-2. PDF Receipt Generation: Integrating a library to allow customers to download a formal PDF ticket instead of just a text confirmation.
-3. Reporting \& Data Export: Developed a client-side CSV generator that allows users to export sales records directly to Excel or pdf.
-4. Admin Authentication Gateway: Implemented a secure login portal to protect administrative functions like event creation and deletion.
+1. PDF Receipt Generation: Integrating a library to allow customers to download a formal PDF ticket instead of just a text confirmation.
+2. Reporting \& Data Export: Developed a client-side CSV generator that allows users to export sales records directly to Excel or pdf.
 
 
 **Known Bugs**
