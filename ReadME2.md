@@ -3,7 +3,7 @@
 
 * ### **Accomplished Features**
 1. Multi-Port Microservices Architecture: Successfully decoupled the system into four independent services (Ports 3001, 3002, 5001, 5002) for high availability.
-2. Persistent MySQL Integration: Transitioned from volatile in-memory lists to a professional XAMPP/MySQL database with relational integrity.
+2. Persistent MySQL Integration: Transitioned from volatile in-memory lists to XAMPP/MySQL database with relational integrity.
 3. Smart Ticket ID System: Implemented a traceable naming convention (EventID-TicketID) for better audit trails.
 4. Cross-System Sales Audit: Created a dedicated dashboard for administrators to view and filter sales data originating from the Ticketing API.
 
