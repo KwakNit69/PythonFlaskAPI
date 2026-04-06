@@ -17,7 +17,6 @@
 * Automatic event-linkage via dropdown selection.
 
 
-
 **Integration & Synchronization Bridge:**
 
 * Success: Automatic slot deduction (inventory control) works between servers.
@@ -25,7 +24,13 @@
 * Success: Cross-Origin Resource Sharing (CORS) implemented for browser communication.
 
 
-
 **Pending / Future Modules (Planned Features)**
 * Reporting Dashboard: Exporting ticket sales to PDF or Excel is partially designed but not yet coded.
+
+
+**Known Bugs**
+
+* BUG-01: Ghost Event in Cache: If an event is deleted in System 1 (5001), it may still appear in the Ticket System (5002) dropdown until the page is manually refreshed.
+* BUG-02: Date Format Inconsistency: In some browsers, the MySQL date format (YYYY-MM-DD) displays as a raw timestamp string in the "Current Events List" table.
+* BUG-03: Duplicate Ticket ID on Race Condition: If two tickets are sold at the exact same millisecond, there is a theoretical risk of an ID collision (planned fix: implement database-level AUTO_INCREMENT or UUID).
 
