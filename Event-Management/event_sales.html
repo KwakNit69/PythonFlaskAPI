@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <title>Event Admin | Sales Records</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
     <style>
         :root { --sidebar-w: 260px; --primary: #4f46e5; --bg: #f8fafc; --text: #1e293b; }
         body { margin: 0; font-family: 'Inter', sans-serif; display: flex; background: var(--bg); }
@@ -13,9 +18,15 @@
         .main { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px; box-sizing: border-box; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 25px; }
         
-        /* Filter Styles */
-        .filter-section { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: #f1f5f9; padding: 15px; border-radius: 8px; }
+        /* Filter and Action Styles */
+        .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .filter-section { display: flex; align-items: center; gap: 15px; background: #f1f5f9; padding: 15px; border-radius: 8px; }
+        .export-buttons { display: flex; gap: 10px; }
+        
         select { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; min-width: 200px; }
+        .btn-export { border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; color: white; }
+        .btn-excel { background: #166534; }
+        .btn-pdf { background: #991b1b; }
         
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th { text-align: left; padding: 15px; background: #f1f5f9; color: #64748b; font-size: 13px; }
@@ -37,7 +48,17 @@
         </div>
 
         <div class="card">
-            <h3><i class="fas fa-file-invoice-dollar"></i> Sold Tickets Master List</h3>
+            <div class="action-bar">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Sold Tickets Master List</h3>
+                <div class="export-buttons">
+                    <button onclick="exportToExcel()" class="btn-export btn-excel">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button onclick="exportToPDF()" class="btn-export btn-pdf">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                </div>
+            </div>
             
             <div class="filter-section">
                 <span><i class="fas fa-filter"></i> Filter by Event:</span>
@@ -46,7 +67,7 @@
                 </select>
             </div>
 
-            <table>
+            <table id="salesTable">
                 <thead>
                     <tr>
                         <th>Ticket ID</th>
@@ -63,24 +84,21 @@
     <script>
     let allTickets = []; 
 
-
     function checkAuth() {
         if (!localStorage.getItem('adminToken')) {
             window.location.href = 'login.html';
         }
     }
 
-    // NEW: Logout function
-function logout() {
-    if (confirm("Are you sure you want to log out?")) {
-        localStorage.removeItem('adminToken');
-        window.location.href = 'login.html';
+    function logout() {
+        if (confirm("Are you sure you want to log out?")) {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'login.html';
+        }
     }
-}
 
     async function loadSales() {
         try {
-            // 1. Fetch Events to fill the dropdown (From Event API - 5001)
             const eventResponse = await fetch('http://127.0.0.1:5001/events');
             const events = await eventResponse.json();
             const filterDropdown = document.getElementById('eventFilter');
@@ -91,7 +109,6 @@ function logout() {
                 option.textContent = `${event.eventID} - ${event.eventName}`;
                 filterDropdown.appendChild(option);
             });
-
 
             const response = await fetch('http://127.0.0.1:5002/tickets');
             allTickets = await response.json();
@@ -105,6 +122,10 @@ function logout() {
 
     function renderTable(tickets) {
         const tableBody = document.getElementById('salesTableBody');
+        if(tickets.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">No records found.</td></tr>';
+            return;
+        }
         tableBody.innerHTML = tickets.map(t => `
             <tr>
                 <td><strong>${t.ticketID}</strong></td>
@@ -117,7 +138,6 @@ function logout() {
 
     function filterSales() {
         const selectedID = document.getElementById('eventFilter').value;
-        
         if (selectedID === "ALL") {
             renderTable(allTickets);
         } else {
@@ -126,6 +146,37 @@ function logout() {
         }
     }
 
+
+    function exportToExcel() {
+        if (confirm("Are you sure you want to download the Sales Audit as an Excel file?")) {
+            const table = document.getElementById("salesTable");
+            const workbook = XLSX.utils.table_to_book(table, { sheet: "Sales Records" });
+            XLSX.writeFile(workbook, "EventMaster_Sales_Audit.xlsx");
+        }
+    }
+
+    function exportToPDF() {
+        if (confirm("Are you sure you want to generate and download the Sales Audit PDF report?")) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18);
+            doc.text("Global Sales Audit Report", 14, 20);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 28);
+            
+            doc.autoTable({
+                html: '#salesTable',
+                startY: 35,
+                theme: 'grid',
+                headStyles: { fillColor: [79, 70, 229] }, // Matches --primary #4f46e5
+                styles: { fontSize: 9 }
+            });
+
+            doc.save("EventMaster_Sales_Audit.pdf");
+        }
+    }
 
     window.onload = () => {
         checkAuth();
