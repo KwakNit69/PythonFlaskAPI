@@ -127,23 +127,21 @@
             const data = await res.json();
             if (data.ticketID) {
                 alert("Sale recorded successfully for: " + data.ticketID);
-                document.getElementById('buyer').value = ""; // Clear input
-                init(); // Refresh History Table
+                document.getElementById('buyer').value = "";
+                init();
             }
         }
 
-        // --- MANUAL EXPORT LOGIC WITH FORMAT CHOICE ---
         async function handleManualExport(id, event, buyer, format) {
             const msg = `Download Ticket ${id} as ${format.toUpperCase()}?`;
             if (!confirm(msg)) return;
 
-            // 1. Fill the hidden template
             document.getElementById('t-event').innerText = event;
             document.getElementById('t-buyer').innerText = buyer;
             document.getElementById('t-id').innerText = "ID: " + id;
             document.getElementById('stub-id').innerText = id;
 
-            // 2. Use html2canvas to capture the hidden div
+
             const canvas = await html2canvas(document.getElementById('ticket-container'), { scale: 2 });
             const imgData = canvas.toDataURL('image/png');
 
